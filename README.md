@@ -53,14 +53,6 @@ npm run build-arbortab
 4. 点击「加载解压缩的扩展」
 5. 选择 `dist/` 目录
 
-## 发布到 Edge 应用商店
-
-1. 执行生产构建：`npm run build-arbortab`
-2. 将 `dist/` 目录打包为 ZIP 文件
-3. 访问 [Edge 合作伙伴中心](https://partner.microsoft.com/dashboard/microsoftedge/overview)
-4. 创建新扩展，上传 ZIP 包
-5. 填写商店信息（描述、截图、隐私策略等）
-6. 提交审核
 
 ## 权限说明
 
