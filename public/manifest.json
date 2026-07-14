@@ -4,6 +4,7 @@
   "default_locale": "zh_CN",
   "description": "__MSG_extDescription__",
   "version": "1.2.0",
+  "homepage_url": "https://github.com/sxs1202/ArborTab",
   "options_page": "options.html",
   "icons": {
     "16": "48.png",
