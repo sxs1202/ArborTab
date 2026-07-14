@@ -1,20 +1,33 @@
 <template>
-  <div class="one-tab-pro">
+  <div class="otp-home">
     <template v-if="isTabs">
       <tab-group @change="onChange"></tab-group>
       <tabs class="otp-tabs" :tab-group="tab" :active-group-index="activeGroupIndex"></tabs>
     </template>
-    <div v-else class="one-tab-pro-null">
-      <h3>OneTab Pro更实用的新一代标签页管理工具</h3>
-      <h4>更友好的管理界面</h4>
-      <h4>更友好的使用体验</h4>
-      <h4>支持数据云同步</h4>
-      <!--      <a href="https://www.ixigua.com/7203374536908079628?is_new_connect=0&is_new_user=0" target="_blank">如何使用？</a>-->
-      <a href="https://www.miniits.com/note/open?id=1680169521620" target="_blank">如何使用？</a>
-      <i class="el-icon-reading"></i>
-      <div style="height: 150px;display: flex;align-items: flex-end;flex-direction: column;margin-top: 60px">
-        <span style="text-align: center;width: 100%;margin-bottom: 10px" @click="goManage">进入管理页</span>
-        <el-button @click="onUpTab" type="primary">收起标签页</el-button>
+    <div v-else class="otp-welcome">
+      <div class="otp-welcome-card">
+        <img src="../../../assets/logo.png" class="otp-welcome-logo"/>
+        <h2>ArborTab | 树签</h2>
+        <p class="otp-welcome-desc">更实用的新一代标签页管理工具</p>
+        <div class="otp-welcome-features">
+          <div class="otp-welcome-feature">
+            <i class="el-icon-monitor"></i>
+            <span>更友好的管理界面</span>
+          </div>
+          <div class="otp-welcome-feature">
+            <i class="el-icon-star-off"></i>
+            <span>更友好的使用体验</span>
+          </div>
+          <div class="otp-welcome-feature">
+            <i class="el-icon-cloudy"></i>
+            <span>支持数据云同步</span>
+          </div>
+        </div>
+        <div class="otp-welcome-actions">
+          <a href="https://www.miniits.com/note/open?id=1680169521620" target="_blank" class="otp-welcome-link">如何使用？</a>
+          <el-button @click="onUpTab" type="primary" size="medium">收起标签页</el-button>
+          <span @click="goManage" class="otp-welcome-enter">进入管理页</span>
+        </div>
       </div>
     </div>
   </div>
@@ -25,7 +38,7 @@ import TabGroup from './TabGroup.vue';
 import Tabs from './Tabs.vue';
 import { isEmpty, toast } from '@/libs/util';
 import {
-  CACHE_TABS_GROUP, COLLECT_TABS, getChromeCache,
+  CACHE_TABS_GROUP, COLLECT_TABS,
   getStorage
 } from '@/libs/Storage';
 import EventBus from '@/libs/EventBus';
@@ -52,15 +65,9 @@ export default {
     });
   },
   methods: {
-    /**
-     * 进入管理页事件
-     */
     goManage () {
       this.isTabs = true;
     },
-    /**
-     * 收起标签页事件
-     */
     onUpTab () {
       chrome.tabs.query({}, (res) => {
         if (isEmpty(res) || res.length <= 1) {
@@ -77,7 +84,6 @@ export default {
       this.tab = item;
       this.activeGroupIndex = index;
     },
-
     init (isRefresh) {
       setTimeout(() => {
         EventBus.$emit('init_tab_data');
@@ -88,39 +94,106 @@ export default {
 </script>
 
 <style lang="less" scoped>
-.one-tab-pro {
+.otp-home {
   display: flex;
 
   .otp-tabs {
     flex: 1;
   }
 
-  .one-tab-pro-null {
+  .otp-welcome {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 100vw;
-    height: 94vh;
-    flex-direction: column;
+    width: 100%;
+    height: calc(100vh - 56px);
+    background: var(--otp-bg);
 
-    span {
-      color: #1296db;
-      cursor: pointer;
-    }
+    .otp-welcome-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 60px 48px;
+      background: var(--otp-bg-white);
+      border-radius: var(--otp-radius-xl);
+      box-shadow: var(--otp-shadow-md);
+      max-width: 420px;
 
-    a {
-      color: #1296db;
-      margin-top: 10px;
-    }
+      .otp-welcome-logo {
+        width: 64px;
+        height: 64px;
+        border-radius: var(--otp-radius-lg);
+        margin-bottom: 20px;
+      }
 
-    h3 {
-      font-size: 32px;
-    }
+      h2 {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--otp-text-primary);
+        margin: 0 0 8px;
+      }
 
-    i > {
-      font-size: 120px;
+      .otp-welcome-desc {
+        font-size: 14px;
+        color: var(--otp-text-secondary);
+        margin: 0 0 32px;
+      }
+
+      .otp-welcome-features {
+        display: flex;
+        gap: 24px;
+        margin-bottom: 40px;
+
+        .otp-welcome-feature {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 8px;
+
+          i {
+            font-size: 28px;
+            color: var(--otp-primary);
+            opacity: 0.7;
+          }
+
+          span {
+            font-size: 12px;
+            color: var(--otp-text-secondary);
+            white-space: nowrap;
+          }
+        }
+      }
+
+      .otp-welcome-actions {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+        width: 100%;
+
+        .otp-welcome-link {
+          font-size: 13px;
+          color: var(--otp-primary);
+          text-decoration: none;
+          transition: opacity var(--otp-transition);
+
+          &:hover {
+            opacity: 0.7;
+          }
+        }
+
+        .otp-welcome-enter {
+          font-size: 13px;
+          color: var(--otp-primary);
+          cursor: pointer;
+          transition: opacity var(--otp-transition);
+
+          &:hover {
+            opacity: 0.7;
+          }
+        }
+      }
     }
   }
 }
-
 </style>

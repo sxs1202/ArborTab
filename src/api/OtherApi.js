@@ -161,18 +161,8 @@ export const deleteTabGroupApi = (id) => {
   return axios.delete(TAB_GROUP_URL + 'tab-group/' + id);
 };
 
-/**
- * 合并标签组
- * @param id
- * @param targetId
- * @returns {AxiosPromise}
- */
-export const mergeTabGroup = (id, targetId) => {
-  return axios.post(TAB_GROUP_URL + 'merge-group/' + id + '/' + targetId);
-};
 
 /**
- *
  * 优化合并功能，支持同时合并多组
  * @param ids
  * @returns {AxiosPromise<any>}

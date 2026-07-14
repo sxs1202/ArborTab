@@ -19,7 +19,7 @@ export default [
     path: url,
     component: resolve => require(['../views/Index.vue'], resolve),
     meta: {
-      title: 'OneTabPro-移动版'
+      title: 'ArborTab | 树签-移动版'
     }
   }
 ];

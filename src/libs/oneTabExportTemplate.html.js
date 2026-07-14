@@ -32,12 +32,12 @@ const template1 = '<!DOCTYPE html>\n' +
   '<html lang="en">\n' +
   '<head>\n' +
   '  <meta charset="UTF-8">\n' +
-  '  <title>onetab pro标签页数据</title>\n' +
+  '  <title>ArborTab | 树签标签页数据</title>\n' +
   '</head>\n' +
   '<body>\n' +
   '<div class="one-tab-pro-group">\n' +
   '  <div class="one-tab-pro-ad">\n' +
-  '    <h1>OneTab Pro Site List</h1>\n' +
+  '    <h1>ArborTab 标签页列表</h1>\n' +
   '    <a href="http://www.bdtab.cn">安装IHome(原BdTab)新标签页插件</a>\n' +
   '  </div>';
 

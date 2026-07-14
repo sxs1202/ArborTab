@@ -1,11 +1,11 @@
 {
   "extName": {
-    "message": "OneTab Pro",
-    "description": "OneTab Pro"
+    "message": "ArborTab | 树签",
+    "description": "树签"
   },
   "extDescription": {
-    "message": "OneTab Pro更实用的新一代标签页管理工具,更友好的管理界面,更友好的使用体验,支持数据云同步",
-    "description": "节省高达95%的内存和减少标签混乱\n当您发现自己有太多标签时，单击OneTab Pro图标将所有标签转换为列表。您可以重新恢复它或者删除。\n\n隐私保障\n\n关于您的标签的信息永远不会传输或透露给OneTab Pro开发人员标签永远不会被共享。 "
+    "message": "树签 - 更实用的新一代标签页管理工具,更友好的管理界面,更友好的使用体验,支持数据云同步",
+    "description": "树签 - 如树般生长的标签管理"
   },
   "setting": {
     "message": "设 置"

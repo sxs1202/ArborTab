@@ -1,11 +1,11 @@
 {
   "extName": {
-    "message": "OneTab Pro",
-    "description": "OneTab Pro"
+    "message": "ArborTab",
+    "description": "ArborTab"
   },
   "extDescription": {
-    "message": "OneTab Pro is a new generation of more practical TAB management tools, more user-friendly management interface, more user friendly experience, and support for data cloud synchronization",
-    "description": "Save up to 95% of memory and reduce label clutter \\n When you find yourself with too many tabs, click the OneTab Pro icon to convert all the tabs into a list. You can restore it or delete it. \\n\\n Privacy protection \\n\\n \\n\\n Information about your tag will never be transmitted or revealed to OneTab Pro developers the tag will never be shared."
+    "message": "ArborTab is a new generation of practical tab management tool, with a more user-friendly interface, better experience, and cloud sync support",
+    "description": "ArborTab - Tree-style tab management"
   },
   "setting": {
     "message": "Settings"

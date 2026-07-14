@@ -106,7 +106,7 @@ export const getTabs = (callback) => {
     _target = _target.filter((item, index, self) => index === self.findIndex(t => t.url === item.url));
     let mine = [];
     for (let targetElement of _target) {
-      if (targetElement.title === 'OneTab Pro') {
+      if (targetElement.title === 'ArborTab | 树签') {
         continue;
       }
       // if (targetElement.url.startsWith('edge//newtab/') ||
@@ -138,14 +138,45 @@ export const exportHtml = (tabs) => {
 };
 
 /**
- * 打开网站
+ * 打开网站（深度优化版：前台处理数据，后台创建标签）
  */
 export const openSite = (url) => {
-  if (url.includes('https://') || url.includes('http://')) {
-    // url = 'http://' + url;
-    window.open(url, '_blank');
+  // 批量打开：发送给后台进程
+  if (Array.isArray(url)) {
+    // 原有优化：URL过滤
+    const validUrls = url.filter(u => u && (
+      u.startsWith('http') || 
+      u.startsWith('chrome-extension') || 
+      u.startsWith('about:') ||
+      u.startsWith('chrome://') ||
+      u.startsWith('edge://')
+    ));
+
+    // DNS预解析（保留）
+    validUrls.forEach(u => {
+      try {
+        if (u.startsWith('http')) {
+          const link = document.createElement('link');
+          link.rel = 'dns-prefetch';
+          link.href = new URL(u).origin;
+          document.head.appendChild(link);
+        }
+      } catch {}
+    });
+
+    // 发送给后台创建标签
+    chrome.runtime.sendMessage({
+      type: "BACKGROUND_OPEN_TABS",
+      urls: validUrls
+    });
+    return;
+  }
+
+  // 单链接打开：原有逻辑不变
+  if (url.includes('https://') || url.includes('http')) {
+    window.open(url, '_blank', 'noopener,noreferrer');
   } else {
-    chrome.tabs.create({ url: url });
+    chrome.tabs.create({ url: url, active: false });
   }
 };
 
@@ -159,39 +190,4 @@ export const parseXmlString = (xmlString) => {
   return parser.parseFromString(xmlString, 'text/html');
 };
 
-/**
- * 防抖 当事件被触发后，等待一段时间再执行事件处理程序，如果在等待时间内事件再次被触发，则重新计时
- * @param callback
- * @param wait
- * @returns {(function(): void)|*}
- */
-export const debounce = (callback, wait) => {
-  let timeout;
-  return function () {
-    let context = this;
-    let args = arguments;
-    clearTimeout(timeout);
-    timeout = setTimeout(function () {
-      callback.apply(context, args);
-    }, wait);
-  };
-};
 
-/**
- * 节流：当事件被触发后，在一段时间内只执行一次事件处理程序。这种技术可以用于限制频繁触发的事件，例如滚动事件或鼠标移动事件
- * @param callback
- * @param delay
- * @returns {(function(): void)|*}
- */
-export const throttle = (callback, delay) => {
-  let prev = Date.now();
-  return function () {
-    let context = this;
-    let args = arguments;
-    let now = Date.now();
-    if (now - prev >= delay) {
-      callback.apply(context, args);
-      prev = Date.now();
-    }
-  };
-};

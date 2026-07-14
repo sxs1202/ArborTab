@@ -27,24 +27,6 @@ export const removeItem = (key) => {
   localStorage.removeItem(key)
 };
 
-export const getChromeCache = async (key) => {
-  return new Promise((resolve => {
-    chrome.storage.local.get(key, (res) => {
-      resolve(res[key]);
-    });
-  }))
-};
-export const setChromeCache = (key, val) => {
-  if (isEmpty(val)) {
-    return;
-  }
-  chrome.storage.local.set({
-    [key]: val
-  });
-};
-export const removeChromeCache = (key) => {
-  chrome.storage.local.remove(key);
-};
 /**
  * 获取用户的 token
  * @returns {Object}
@@ -93,69 +75,4 @@ export const getUserInfo = () => {
  */
 export const removeUserInfo = () => {
   removeItem(USER_INFO_KEY);
-};
-
-/**
- * map 缓存
- * @param key
- * @param item
- * @param val
- */
-export const setHashStorage = (key, item, val) => {
-  let hashMap = getStorage(key);
-  if (!isEmpty(hashMap)) {
-    hashMap = JSON.parse(hashMap);
-  } else {
-    hashMap = {};
-  }
-  if (isEmpty(val)) {
-    delete hashMap[item];
-  } else {
-    hashMap[item] = val;
-  }
-  if (isEmpty(hashMap)) {
-    removeItem(key);
-    return;
-  }
-  setStorage(key, JSON.stringify(hashMap));
-};
-
-/**
- * 获取 map
- * @param key
- * @param item
- * @param val
- */
-export const getHashStorage = (key, item) => {
-  let hashMap = getStorage(key);
-  let val = null;
-  if (!isEmpty(hashMap)) {
-    hashMap = JSON.parse(hashMap);
-    if (item instanceof Number) {
-      item = item + '';
-    }
-    val = hashMap[item];
-  }
-
-  return val;
-};
-
-/**
- * 移除 map 缓存
- * @param key
- * @param item
- * @param val
- */
-export const removeHashStorage = (key, item) => {
-  let hashMap = getStorage(key);
-  if (isEmpty(hashMap)) {
-    return;
-  }
-  hashMap = JSON.parse(hashMap);
-  if (item instanceof Number) {
-    item = item + '';
-  }
-  delete hashMap[item];
-
-  setStorage(key, JSON.stringify(hashMap));
 };

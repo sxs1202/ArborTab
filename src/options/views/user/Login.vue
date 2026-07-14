@@ -1,54 +1,41 @@
 <template>
-  <!--  服务/用户模块-->
-  <div class="ss-service-content">
-    <div class="user-info-avatar">
-      <div>
-        <img src="../../../assets/logo.png" style="width:80px;height:80px;border-radius: 10px">
+  <div class="otp-login">
+    <div class="otp-login-card">
+      <div class="otp-login-header">
+        <img src="../../../assets/logo.png" class="otp-login-logo"/>
+        <h2>{{ isLogin ? '登录' : '注册' }}</h2>
+        <p>可以使用IHome(原BdTab)账户直接登录</p>
       </div>
-      <div>
-        <img :src="iconAvatar" style="width:20px;height:20px;border-radius: 10px">
-        可以使用IHome(原BdTab)账户直接登录
-      </div>
-    </div>
-    <div class="sss-content">
-      <!--     名称       -->
-      <div style="font-weight: bolder;font-size: 24px;" class="sssco-login">
-        <div style="margin-top: 10px;background-color: rgb(243, 238, 238)">
-          <div class="home-search-icon">
-            <i class="el-icon-user-solid" type="ios-contact"/>
+      <div class="otp-login-form">
+        <div class="otp-login-field">
+          <div class="otp-login-field-icon">
+            <i class="el-icon-user-solid"></i>
           </div>
           <input placeholder="邮箱" v-model="login.email"/>
         </div>
-        <div style="margin-top: 10px;background-color: rgb(243, 238, 238)">
-          <div class="home-search-icon">
-            <i class="el-icon-key" type="md-key"/>
+        <div class="otp-login-field">
+          <div class="otp-login-field-icon">
+            <i class="el-icon-key"></i>
           </div>
           <input placeholder="密码" type="password" v-model="login.password"/>
         </div>
-        <div style="margin-top: 10px;background-color: rgb(243, 238, 238)" v-if="!isLogin">
-          <div class="home-search-icon">
-            <i class="el-icon-odometer" type="ios-timer"/>
+        <div class="otp-login-field" v-if="!isLogin">
+          <div class="otp-login-field-icon">
+            <i class="el-icon-odometer"></i>
           </div>
           <input placeholder="验证码" v-model="login.code"/>
-          <div class="sdb-send-code-btn" v-if="isSendCode" @click="sendEmailCode">发送</div>
-          <div class="sdb-send-code-btn" v-if="!isSendCode">{{ countdown }}</div>
+          <div class="otp-login-code-btn" v-if="isSendCode" @click="sendEmailCode">发送</div>
+          <div class="otp-login-code-btn otp-login-code-disabled" v-if="!isSendCode">{{ countdown }}s</div>
         </div>
       </div>
-      <div class="sssc-operating">
-        <div class="sssco-login">
-          <div v-if="!isLogin" style="background-color: #ffffff00;justify-content: flex-end;cursor: pointer"
-               @click="isLogin=true">去登录
-          </div>
-          <div v-if="isLogin"
-               style="background-color: #ffffff00;justify-content: flex-end;cursor: pointer;font-size: 10px"
-               @click="isLogin=false">注册 / 忘记
-          </div>
+      <div class="otp-login-actions">
+        <div class="otp-login-switch">
+          <span v-if="!isLogin" @click="isLogin=true">已有账号？去登录</span>
+          <span v-if="isLogin" @click="isLogin=false">注册 / 忘记密码</span>
         </div>
-        <div class="login-btn">
-          <div>
-            <i class="el-icon-arrow-right" @click="isLoginTip" type="ios-arrow-dropright-circle"/>
-          </div>
-        </div>
+        <button class="otp-login-submit" @click="isLoginTip">
+          <i class="el-icon-arrow-right"></i>
+        </button>
       </div>
     </div>
   </div>
@@ -57,7 +44,7 @@
 <script>
 import {
   CACHE_TABS_GROUP, getStorage,
-  getUserInfo, setStorage,
+  setStorage,
   setUserInfo
 } from '../../../libs/Storage';
 import { login, registered, sendCaptcha } from '../../../api/UserApi';
@@ -70,7 +57,6 @@ export default {
   data () {
     return {
       isLoading: false,
-      iconAvatar: getUserInfo().avatar || 'https://bdimage.miniits.com/common/logo.png',
       isLogin: true,
       isSendCode: true,
       countdown: 60,
@@ -82,9 +68,6 @@ export default {
     };
   },
   methods: {
-    /**
-     * 登录提示
-     */
     isLoginTip () {
       if (isEmpty(this.login.email)) {
         return toast('请输入邮箱！');
@@ -107,9 +90,6 @@ export default {
         this.loginOrRegistered();
       }
     },
-    /**
-     * 登录或注册
-     */
     loginOrRegistered () {
       localStorage.clear();
       let loginInfo = this.login;
@@ -129,7 +109,6 @@ export default {
           this.initTabs();
         }).catch((e) => {
           this.isLoading = false;
-          // toast('账户或密码错误', 'error');
         });
       } else {
         if (isEmpty(loginInfo.code)) {
@@ -159,9 +138,6 @@ export default {
       });
     },
 
-    /**
-     * 发送验证码
-     */
     sendEmailCode () {
       if (isEmpty(this.login.email)) {
         return;
@@ -188,282 +164,154 @@ export default {
 </script>
 
 <style lang="less" scoped>
-.ss-service-content {
-  position: relative;
-
-  .user-info-avatar {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-
-    > div:nth-child(2) {
-      margin-top: 10px;
-      display: flex;
-      align-items: center;
-
-      > img {
-
-        margin-right: 4px;
-      }
-    }
-  }
-
-  input {
-    outline-style: none;
-  }
-
+.otp-login {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - 56px);
+  background: var(--otp-bg);
+  padding: 40px 20px;
 
-  .sss-content {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-
-    .sssco-login {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      width: 525px;
-
-      .login-rotate {
-        -webkit-transform: rotate(180deg);
-        -moz-transform: rotate(180deg);
-        -o-transform: rotate(180deg);
-        -ms-transform: rotate(180deg);
-        transform: rotate(180deg);
-      }
-
-      .sdb-send-code-btn {
-        background-color: #ffffff00;
-        justify-content: flex-end;
-        cursor: pointer;
-        font-size: 12px;
-        font-weight: 500;
-        width: 50px;
-        text-align: center;
-        margin-right: 5px;
-        border: 1px solid;
-        border-radius: 10px;
-      }
-
-      > div {
-        width: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        //background-color: #ffffff;
-        border-radius: 6px;
-        background: rgba(255, 255, 255, 0.2);
-
-        .home-search-icon {
-          padding-left: 10px;
-          padding-right: 10px;
-          display: flex;
-
-          img {
-            width: 15px;
-            height: 15px;
-          }
-        }
-
-        > input {
-          font-size: 13px;
-          width: 90%;
-          height: 28px;
-          border: 0;
-          background: rgba(255, 255, 255, 0);
-          color: #353232;
-          letter-spacing: 1px;
-        }
-
-        ::-webkit-input-placeholder { /* Chrome/Opera/Safari */
-          font-size: 12px;
-          /*padding-left: 6px;*/
-        }
-
-        ::-moz-placeholder { /* Firefox 19+ */
-          font-size: 12px;
-          /*padding-left: 6px;*/
-        }
-
-        :-ms-input-placeholder { /* IE 10+ */
-          font-size: 12px;
-          /*padding-left: 6px;*/
-        }
-
-        :-moz-placeholder { /* Firefox 18- */
-          font-size: 12px;
-          /*padding-left: 6px;*/
-        }
-
-      }
-
-    }
-
-    .sdb-auth {
-
-      img {
-        margin-right: 10px;
-      }
-    }
-
-    .sdbc-operating {
-      display: flex;
-      justify-content: center;
-      flex-direction: column;
-
-      div {
-        display: flex;
-      }
-
-      img {
-        width: 50px;
-      }
-    }
-
-    .sdb-login {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      width: 525px;
-
-      .login-rotate {
-        -webkit-transform: rotate(180deg);
-        -moz-transform: rotate(180deg);
-        -o-transform: rotate(180deg);
-        -ms-transform: rotate(180deg);
-        transform: rotate(180deg);
-      }
-
-      .sdb-send-code-btn {
-        background-color: #ffffff00;
-        justify-content: flex-end;
-        cursor: pointer;
-        font-size: 12px;
-        font-weight: 500;
-        width: 50px;
-        text-align: center;
-        margin-right: 5px;
-        border: 1px solid;
-        border-radius: 10px;
-      }
-
-      > div {
-        width: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background-color: #ffffff;
-        border-radius: 6px;
-        background: rgba(255, 255, 255, 0.2);
-
-        .home-search-icon {
-          padding-left: 10px;
-          padding-right: 10px;
-          display: flex;
-
-          img {
-            width: 15px;
-          }
-        }
-
-        > input {
-          font-size: 13px;
-          width: 90%;
-          height: 28px;
-          border: 0;
-          background: rgba(255, 255, 255, 0);
-          color: #353232;
-          letter-spacing: 1px;
-        }
-
-        ::-webkit-input-placeholder { /* Chrome/Opera/Safari */
-          font-size: 12px;
-          /*padding-left: 6px;*/
-        }
-
-        ::-moz-placeholder { /* Firefox 19+ */
-          font-size: 12px;
-          /*padding-left: 6px;*/
-        }
-
-        :-ms-input-placeholder { /* IE 10+ */
-          font-size: 12px;
-          /*padding-left: 6px;*/
-        }
-
-        :-moz-placeholder { /* Firefox 18- */
-          font-size: 12px;
-          /*padding-left: 6px;*/
-        }
-
-      }
-
-    }
-
-    .sdb-description {
-      > div {
-        margin-top: 5px;
-        margin-bottom: 5px;
-      }
-    }
-
-    .sdb-operating {
-      font-size: 12px;
-      color: #348EED;
-      display: flex;
-
-      div {
-        margin-right: 10px;
-        cursor: pointer;
-      }
-    }
-
-    > div {
-      margin: 10px;
-    }
-
-    .sssc-operating {
-      display: flex;
-      justify-content: center;
-      flex-direction: column;
-
-      div {
-        display: flex;
-      }
-
-      .login-btn {
-        font-size: 38px;
-        display: flex;
-        justify-content: center;
-        cursor: pointer;
-
-        > div {
-          background: #515a6e;
-          width: 38px;
-          height: 38px;
-          border-radius: 38px;
-          color: #fff;
-          display: flex;
-          justify-content: center;
-          align-items: center;
-
-          i > {
-            font-size: 26px;
-          }
-        }
-      }
-
-    }
-
+  .otp-login-card {
+    width: 100%;
+    max-width: 400px;
+    background: var(--otp-bg-white);
+    border-radius: var(--otp-radius-xl);
+    box-shadow: var(--otp-shadow-md);
+    padding: 48px 36px;
   }
 
-  .ss-auth {
+  .otp-login-header {
+    text-align: center;
+    margin-bottom: 36px;
 
+    .otp-login-logo {
+      width: 56px;
+      height: 56px;
+      border-radius: var(--otp-radius-lg);
+      margin-bottom: 16px;
+    }
+
+    h2 {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--otp-text-primary);
+      margin: 0 0 8px;
+    }
+
+    p {
+      font-size: 13px;
+      color: var(--otp-text-tertiary);
+      margin: 0;
+    }
+  }
+
+  .otp-login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .otp-login-field {
+    display: flex;
+    align-items: center;
+    height: 44px;
+    border: 1px solid var(--otp-border);
+    border-radius: var(--otp-radius);
+    padding: 0 14px;
+    transition: all var(--otp-transition);
+
+    &:focus-within {
+      border-color: var(--otp-primary);
+      box-shadow: 0 0 0 3px rgba(79, 107, 246, 0.1);
+    }
+
+    .otp-login-field-icon {
+      display: flex;
+      align-items: center;
+      margin-right: 10px;
+      color: var(--otp-text-tertiary);
+      font-size: 16px;
+    }
+
+    > input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 14px;
+      color: var(--otp-text-primary);
+      height: 100%;
+
+      &::placeholder {
+        color: var(--otp-text-tertiary);
+        font-size: 13px;
+      }
+    }
+
+    .otp-login-code-btn {
+      font-size: 13px;
+      color: var(--otp-primary);
+      cursor: pointer;
+      font-weight: 500;
+      white-space: nowrap;
+      padding: 4px 8px;
+      border-radius: var(--otp-radius-sm);
+      transition: all var(--otp-transition);
+
+      &:hover {
+        background: var(--otp-primary-bg);
+      }
+
+      &-disabled {
+        color: var(--otp-text-tertiary);
+        cursor: default;
+
+        &:hover {
+          background: transparent;
+        }
+      }
+    }
+  }
+
+  .otp-login-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    .otp-login-switch {
+      font-size: 13px;
+      color: var(--otp-primary);
+      cursor: pointer;
+      transition: opacity var(--otp-transition);
+
+      &:hover {
+        opacity: 0.7;
+      }
+    }
+
+    .otp-login-submit {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--otp-primary);
+      color: white;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      transition: all var(--otp-transition);
+      box-shadow: 0 2px 8px rgba(79, 107, 246, 0.3);
+
+      &:hover {
+        background: var(--otp-primary-light);
+        transform: scale(1.05);
+        box-shadow: 0 4px 12px rgba(79, 107, 246, 0.4);
+      }
+    }
   }
 }
 </style>

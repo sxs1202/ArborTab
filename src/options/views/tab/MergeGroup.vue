@@ -1,37 +1,30 @@
 <template>
-  <div class="otp-merge-group">
-    <el-dialog title="合并分组" :visible.sync="mergeGroupDialogVisible" width="30%"
-               :before-close="closeDialog">
-      <div class="otp-merge-group-dialog">
-
-        <div class="otp-group-from otp-group-layout">
+  <div class="otp-merge">
+    <el-dialog title="合并分组" :visible.sync="mergeGroupDialogVisible" width="420px"
+               :before-close="closeDialog" custom-class="otp-merge-dialog">
+      <div class="otp-merge-body">
+        <div class="otp-merge-hint">选择需要合并的标签组（多选）</div>
+        <div class="otp-merge-list">
           <div v-for="(item,index) in tabGroup" @click="selectTabGroup(0,index)" :key="item.id"
-               :class="['otp-group-item', leftIndexs.includes(index)?'active-item':'']">
-            <div>
-              {{ item.name }}
+               :class="['otp-merge-item', leftIndexs.includes(index)?'otp-merge-item-active':'']">
+            <div class="otp-merge-item-check">
+              <i :class="leftIndexs.includes(index)?'el-icon-success':'el-icon-circle-check'"></i>
             </div>
-            <div>
-              <i class="el-icon-paperclip" style="margin-right: 10px;color:#939cac"> {{ item.tabs.length }}</i>
-              <i class="el-icon-time" style="color:#939cac"> {{ formatTime(item.createDate * 1000) }}</i>
+            <div class="otp-merge-item-info">
+              <div class="otp-merge-item-name">{{ item.name }}</div>
+              <div class="otp-merge-item-meta">
+                <span><i class="el-icon-paperclip"></i> {{ item.tabs.length }}</span>
+                <span><i class="el-icon-time"></i> {{ formatTime(item.createDate * 1000) }}</span>
+              </div>
             </div>
           </div>
         </div>
-        <!--        <div class="otp-group-to otp-group-layout">-->
-        <!--          <div v-for="(item,index) in tabGroup" @click="selectTabGroup(1,index)" :key="item.id"-->
-        <!--               :class="['otp-group-item',index===rightIndex?'active-item':'']">-->
-        <!--            <div>-->
-        <!--              {{ item.name }}-->
-        <!--            </div>-->
-        <!--            <div>-->
-        <!--              <i class="el-icon-paperclip" style="margin-right: 10px;color:#939cac"> {{ item.tabs.length }}</i>-->
-        <!--              <i class="el-icon-time" style="color:#939cac"> {{ formatTime(item.createDate * 1000) }}</i>-->
-        <!--            </div>-->
-        <!--          </div>-->
-        <!--        </div>-->
       </div>
-      <el-button type="primary" :disabled="disabledMerging" style="margin-top: 30px;" @click="saveMergeTabGroup">
-        确认合并{{ leftIndexs.length > 0 ? '(已选' + leftIndexs.length + '组)' : '' }}
-      </el-button>
+      <div class="otp-merge-footer">
+        <el-button type="primary" :disabled="disabledMerging" size="small" @click="saveMergeTabGroup">
+          确认合并{{ leftIndexs.length > 0 ? ' (' + leftIndexs.length + '组)' : '' }}
+        </el-button>
+      </div>
     </el-dialog>
   </div>
 </template>
@@ -90,11 +83,12 @@ export default {
 
       tabGroup = tabGroup.filter((e, index) => !this.leftIndexs.includes(index));
 
+      let now = new Date().getTime();
       let newTab = {
-        createDate: new Date().getTime(),
+        createDate: now / 1000,
         id: uuid(),
         name: '来自：合并的标签组',
-        tabGroup: new Date().getTime(),
+        tabGroup: now,
         tabs: merger
       };
       tabGroup.splice(0, 0, newTab);
@@ -160,101 +154,83 @@ export default {
     }
   },
   mounted () {
-    // this.initMergeGroup();
   }
 };
 </script>
 
 <style lang="less" scoped>
+.otp-merge-body {
+  .otp-merge-hint {
+    font-size: 13px;
+    color: var(--otp-text-secondary);
+    margin-bottom: 16px;
+  }
 
-::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
-}
+  .otp-merge-list {
+    max-height: 400px;
+    overflow-y: auto;
 
-::-webkit-scrollbar-thumb {
-  border-radius: 1em;
-  background-color: rgba(50, 50, 50, .3);
-}
-
-::-webkit-scrollbar-track {
-  border-radius: 1em;
-  background-color: rgba(50, 50, 50, .1);
-}
-
-.otp-merge-group {
-
-  .otp-merge-group-dialog {
-    display: flex;
-    //  flex-direction: column;
-    // height: 500px;
-
-    .merge-title {
-      padding: 20px;
-    }
-
-    .otp-merge-tip {
+    .otp-merge-item {
       display: flex;
-      justify-content: center;
       align-items: center;
-      height: 500px;
-      width: 80px;
-      color: #0aafef;
-      flex-direction: column;
+      padding: 12px;
+      border-radius: var(--otp-radius);
+      cursor: pointer;
+      transition: all var(--otp-transition);
+      margin-bottom: 4px;
+      border: 1px solid var(--otp-border-light);
 
-      i {
-        transform: rotateZ(90deg);
-        color: #0aafef;
-        font-size: 35px;
+      &:hover {
+        background: var(--otp-primary-bg);
+        border-color: transparent;
       }
-    }
 
-    .otp-group-layout {
-      display: flex;
-      flex-direction: column;
-      height: 500px;
-      border: 1px solid #eee;
-      flex: 1;
-      overflow-y: auto;
-      overflow-x: hidden;
+      &-active {
+        background: var(--otp-primary-bg);
+        border-color: var(--otp-primary);
 
-      .otp-group-item {
-        height: 40px;
-        border: 1px solid #c8c8c8;
-        margin: 10px;
-        padding: 10px;
-        border-radius: 10px;
-        cursor: pointer;
-        text-align: left;
-
-        > div:nth-child(1) {
-          margin-bottom: 10px;
+        .otp-merge-item-check i {
+          color: var(--otp-primary);
         }
       }
 
-      .active-item {
-        background-color: #1296db;
-        color: #FFFFFF;
+      .otp-merge-item-check {
+        margin-right: 12px;
+        font-size: 20px;
+        color: var(--otp-text-tertiary);
+        transition: color var(--otp-transition);
+      }
 
-        div {
-          i {
-            color: #FFFFFF !important;
-          }
+      .otp-merge-item-info {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .otp-merge-item-name {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--otp-text-primary);
+        margin-bottom: 4px;
+      }
+
+      .otp-merge-item-meta {
+        font-size: 11px;
+        color: var(--otp-text-tertiary);
+
+        i {
+          margin-right: 3px;
+        }
+
+        > span {
+          margin-right: 12px;
         }
       }
-    }
-
-    .otp-group-from {
-
-    }
-
-    .otp-group-from {
-
-    }
-
-    .otp-merge-group-dialog-item {
-      margin-top: 10px;
     }
   }
+}
+
+.otp-merge-footer {
+  padding-top: 16px;
+  text-align: right;
 }
 </style>

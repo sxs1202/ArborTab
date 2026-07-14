@@ -19,8 +19,8 @@ export default [
     path: url,
     component: resolve => require(['../views/tab/Index.vue'], resolve)
   }, {
-    path: '/login',
-    name: '/login',
-    component: resolve => require(['../views/user/Index.vue'], resolve)
+    path: '/guide',
+    name: '/guide',
+    component: resolve => require(['../views/guide/Index.vue'], resolve)
   }
 ];

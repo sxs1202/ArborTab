@@ -1,54 +1,57 @@
 <template>
   <div class="otp-setting">
-    <el-dialog title="设置" :visible.sync="settingDialogVisible" width="50%"
-               :before-close="closeDialog">
-      <div class="otp-setting-dialog">
-        <div class="otp-setting-dialog-item">
-          <label>点击图标立即收起：</label>
-          <el-radio-group v-model="receiveTab" size="medium" @change="settingReceiveTab">
+    <el-dialog title="设置" :visible.sync="settingDialogVisible" width="480px"
+               :before-close="closeDialog" custom-class="otp-setting-dialog">
+      <div class="otp-setting-body">
+        <!-- 切换主题 -->
+        <div class="otp-theme-section">
+          <div class="otp-theme-title">切换主题</div>
+          <div class="otp-theme-colors">
+            <div v-for="(t, key) in themes" :key="key"
+                 class="otp-theme-swatch"
+                 :class="{ active: currentTheme === key }"
+                 :style="{ background: t.accent }"
+                 @click="selectTheme(key)"
+                 :title="t.name">
+              <svg v-if="currentTheme === key" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+          </div>
+          <div class="otp-theme-dark-row" @click="toggleDark">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <span>深色模式</span>
+            <div class="otp-theme-switch" :class="{ on: isDark }"></div>
+          </div>
+        </div>
+        <div class="otp-setting-divider"></div>
+        <div class="otp-setting-item">
+          <div class="otp-setting-label">点击图标立即收起</div>
+          <el-radio-group v-model="receiveTab" size="mini" @change="settingReceiveTab">
             <el-radio :label="1">是</el-radio>
             <el-radio :label="2">否</el-radio>
           </el-radio-group>
         </div>
-        <div class="otp-setting-dialog-item">
-          <label>打开标签后删除标签：</label>
-          <el-radio-group v-model="radio" size="medium" @change="settingOpenDeleteSite">
+        <div class="otp-setting-item">
+          <div class="otp-setting-label">打开标签后删除标签</div>
+          <el-radio-group v-model="radio" size="mini" @change="settingOpenDeleteSite">
             <el-radio :label="1">是</el-radio>
             <el-radio :label="2">否</el-radio>
           </el-radio-group>
         </div>
-        <div class="otp-setting-dialog-item">
-          <label>收起时忽略固定标签：</label>
-          <el-radio-group v-model="fixedTab" size="medium" @change="settingOpenFixedTab">
+        <div class="otp-setting-item">
+          <div class="otp-setting-label">收起时忽略固定标签</div>
+          <el-radio-group v-model="fixedTab" size="mini" @change="settingOpenFixedTab">
             <el-radio :label="1">是</el-radio>
             <el-radio :label="2">否</el-radio>
           </el-radio-group>
         </div>
-        <div class="otp-setting-dialog-item">
-          <label>导入：</label>
-          <input type="file" ref="fileInput" @change="onChange">
+        <div class="otp-setting-divider"></div>
+        <div class="otp-setting-item">
+          <div class="otp-setting-label">导入数据文件</div>
+          <div class="otp-setting-file">
+            <input type="file" ref="fileInput" @change="onChange" id="otp-file-input" class="otp-file-input"/>
+            <label for="otp-file-input" class="otp-file-label">选择文件</label>
+          </div>
         </div>
-        <div class="otp-setting-dialog-item">
-          <el-collapse v-model="activeNames">
-            <el-collapse-item title="导入OneTab数据" name="1">
-              <div style="text-align: left;">
-                <a target="_blank" href="https://www.miniits.com/note/open?id=1686498020109">如何导入？</a>
-              </div>
-              <el-input
-                type="textarea"
-                :rows="10"
-                placeholder="请粘贴OneTab数据"
-                v-model="oneTabData">
-              </el-input>
-              <div style="text-align: left;margin-top: 10px">
-                <el-button type="primary" @click="importOneTabData">确认导入</el-button>
-              </div>
-            </el-collapse-item>
-          </el-collapse>
-        </div>
-
-        <a href="https://www.miniits.com/note/open?id=1680169521620" target="_blank"
-           style="margin-top: 20px">使用教程</a>
       </div>
     </el-dialog>
   </div>
@@ -78,32 +81,52 @@ export default {
   data () {
     return {
       activeNames: [],
-      oneTabData: null,
       radio: 2,
       fixedTab: 2,
       receiveTab: 2,
-      settingDialogVisible: false
+      settingDialogVisible: false,
+      currentTheme: 'olive',
+      isDark: false,
+      themes: {
+        'olive': { name: '淡黄绿', accent: '#A4B87E', accentHover: '#B8CC96', accentLight: 'rgba(164,184,126,0.12)', sidebarBg: '#33382A', sidebarHover: '#42483A', sidebarActive: '#51584A' },
+        'glaze-green': { name: '琉璃绿', accent: '#5E9E8C', accentHover: '#76B5A3', accentLight: 'rgba(94,158,140,0.12)', sidebarBg: '#2A3B36', sidebarHover: '#354D46', sidebarActive: '#405F56' },
+        'moss': { name: '苔藓绿', accent: '#6B8F5E', accentHover: '#82A576', accentLight: 'rgba(107,143,94,0.12)', sidebarBg: '#2D3628', sidebarHover: '#3A4434', sidebarActive: '#475240' }
+      }
     };
   },
   methods: {
-    importOneTabData () {
-      let oneTabData = this.oneTabData;
-      if (isEmpty(oneTabData)) {
-        return toast('请黏贴需要导入的数据');
+    selectTheme (key) {
+      this.currentTheme = key;
+      this.applyTheme();
+      this.saveThemeToStorage();
+    },
+    toggleDark () {
+      this.isDark = !this.isDark;
+      this.applyTheme();
+      this.saveThemeToStorage();
+    },
+    applyTheme () {
+      const theme = this.themes[this.currentTheme];
+      if (!theme) return;
+      const root = document.documentElement;
+      root.style.setProperty('--otp-primary', theme.accent);
+      root.style.setProperty('--otp-primary-light', theme.accentHover);
+      root.style.setProperty('--otp-primary-bg', theme.accentLight);
+      root.style.setProperty('--otp-sidebar-bg', theme.sidebarBg);
+      root.style.setProperty('--otp-sidebar-hover', theme.sidebarHover);
+      root.style.setProperty('--otp-sidebar-active', theme.sidebarActive);
+      const mainApp = document.querySelector('.main_app');
+      if (mainApp) {
+        if (this.isDark) mainApp.classList.add('otp-options-dark');
+        else mainApp.classList.remove('otp-options-dark');
       }
-      var lines = this.oneTabData.split('\n');
-      let groups = [];
-      let group = [];
-      for (let line of lines) {
-        if (isEmpty(line) && !isEmpty(group)) {
-          groups.push([...group]);
-          group = [];
-        } else {
-          let info = line.split('|');
-          group.push({ url: info[0], title: info[1] });
+    },
+    saveThemeToStorage () {
+      try {
+        if (chrome.storage && chrome.storage.local) {
+          chrome.storage.local.set({ otp_theme: this.currentTheme, otp_dark_mode: this.isDark });
         }
-      }
-      EventBus.$emit('importOneTabData', groups.reverse());
+      } catch (e) {}
     },
     onChange (e) {
       let reader = new FileReader();
@@ -179,15 +202,9 @@ export default {
     settingOpenDeleteSite () {
       setStorage('delete_site', this.radio);
     },
-    /**
-     * 设置固定标签
-     */
     settingOpenFixedTab () {
       setStorage('fixed_tab', this.fixedTab);
     },
-    /**
-     * 设置是否立即收起标签
-     */
     settingReceiveTab () {
       setStorage('receive_tab', this.receiveTab);
     },
@@ -203,29 +220,193 @@ export default {
     this.fixedTab = +fixedTab;
     let receiveTab = getStorage('receive_tab') || 2;
     this.receiveTab = +receiveTab;
+    try {
+      if (chrome.storage && chrome.storage.local) {
+        chrome.storage.local.get(['otp_theme', 'otp_dark_mode'], (result) => {
+          if (result.otp_theme && this.themes[result.otp_theme]) this.currentTheme = result.otp_theme;
+          else this.saveThemeToStorage();
+          if (typeof result.otp_dark_mode === 'boolean') this.isDark = result.otp_dark_mode;
+        });
+      }
+    } catch (e) {}
   }
 };
 </script>
 
 <style lang="less" scoped>
-.otp-setting {
-  .otp-setting-dialog {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
+.otp-setting-body {
+  display: flex;
+  flex-direction: column;
 
-    .otp-setting-dialog-item {
-      margin-top: 10px;
-      width: 100%;
+  .otp-theme-section {
+    padding: 8px 0;
+
+    .otp-theme-title {
+      font-size: 14px;
+      color: var(--otp-text-primary);
+      font-weight: 500;
+      margin-bottom: 12px;
+    }
+
+    .otp-theme-colors {
       display: flex;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
 
-      .el-collapse {
-        flex: 1;
-        //width: 100%;
-        //display: flex;
-        //flex-direction: column;
-        //align-items: flex-start;
+    .otp-theme-swatch {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      border: 3px solid transparent;
+
+      &:hover {
+        transform: scale(1.12);
       }
+
+      &.active {
+        border-color: var(--otp-text-primary);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      }
+
+      svg {
+        width: 18px;
+        height: 18px;
+      }
+    }
+
+    .otp-theme-dark-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 4px;
+      cursor: pointer;
+      border-radius: var(--otp-radius-sm);
+      transition: background 0.15s;
+
+      &:hover {
+        background: var(--otp-border-light);
+      }
+
+      svg {
+        width: 18px;
+        height: 18px;
+        color: var(--otp-text-secondary);
+      }
+
+      span {
+        flex: 1;
+        font-size: 14px;
+        color: var(--otp-text-primary);
+      }
+
+      .otp-theme-switch {
+        width: 40px;
+        height: 22px;
+        background: var(--otp-border);
+        border-radius: 11px;
+        position: relative;
+        transition: background 0.2s;
+        flex-shrink: 0;
+
+        &::after {
+          content: '';
+          position: absolute;
+          top: 3px;
+          left: 3px;
+          width: 16px;
+          height: 16px;
+          border-radius: 50%;
+          background: #fff;
+          transition: transform 0.2s;
+        }
+
+        &.on {
+          background: var(--otp-primary);
+        }
+
+        &.on::after {
+          transform: translateX(18px);
+        }
+      }
+    }
+  }
+
+  .otp-setting-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--otp-border-light);
+
+    .otp-setting-label {
+      font-size: 14px;
+      color: var(--otp-text-primary);
+      font-weight: 500;
+    }
+
+    .otp-setting-file {
+      .otp-file-input {
+        display: none;
+      }
+
+      .otp-file-label {
+        display: inline-block;
+        padding: 6px 16px;
+        background: var(--otp-primary-bg);
+        color: var(--otp-primary);
+        border-radius: var(--otp-radius-sm);
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 500;
+        transition: all var(--otp-transition);
+
+        &:hover {
+          background: rgba(79, 107, 246, 0.15);
+        }
+      }
+    }
+
+    .el-collapse {
+      flex: 1;
+      border: none;
+    }
+
+    .otp-onetab-import {
+      text-align: left;
+
+      .otp-onetab-help {
+        font-size: 13px;
+        color: var(--otp-primary);
+        text-decoration: none;
+        display: inline-block;
+        margin-bottom: 10px;
+
+        &:hover {
+          opacity: 0.7;
+        }
+      }
+    }
+  }
+
+  .otp-setting-divider {
+    height: 8px;
+  }
+
+  .otp-setting-tutorial {
+    font-size: 13px;
+    color: var(--otp-primary);
+    text-decoration: none;
+    padding: 8px 0;
+    display: inline-block;
+
+    &:hover {
+      opacity: 0.7;
     }
   }
 }

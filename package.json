@@ -1,20 +1,18 @@
 {
-  "name": "one-tab-pro",
-  "version": "2.0.0",
+  "name": "arbortab",
+  "version": "1.2.0",
   "private": false,
   "author": "wq<857454370@qq.com>",
   "scripts": {
-    "dev-onetab-pro": "vue-cli-service build-watch",
-    "build-onetab-pro": "vue-cli-service build",
+    "dev-ArborTab": "vue-cli-service build-watch",
+    "build-arbortab": "vue-cli-service build",
     "test:unit": "vue-cli-service test:unit",
     "test:e2e": "vue-cli-service test:e2e",
     "lint": "vue-cli-service lint",
     "dev": "vue-cli-service serve --open"
   },
   "dependencies": {
-    "@vue/compiler-sfc": "^3.0.5",
     "axios": "^0.18.1",
-    "caniuse-lite": "^1.0.30001616",
     "core-js": "^3.21.1",
     "element-ui": "^2.13.2",
     "js-md5": "^0.7.3",

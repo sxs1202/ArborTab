@@ -26,3 +26,6 @@ yarn-error.log*
 *.sw*
 
 build/env.js
+
+# npm cache
+.npm-cache/

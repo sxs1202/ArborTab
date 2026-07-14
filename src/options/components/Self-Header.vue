@@ -1,31 +1,54 @@
 <template>
-  <div class="one-tab-options-header">
-    <router-link to="/" class="one-tab-options-logo">
+  <div class="otp-header">
+    <div class="otp-header-logo">
       <img src="../../assets/logo.png"/>
-      <h2>OneTab Pro</h2>
-    </router-link>
-    <div class="otp-oh-center">
-      <div class="otp-teb-filter">
+      <span class="otp-header-logo-text">ArborTab | 树签</span>
+    </div>
+    <div class="otp-header-center">
+      <div class="otp-header-search">
         <i class="el-icon-search"></i>
-        <input v-model="filterKey" @input="onFilter" placeholder="关键字搜索标签页"/>
+        <input v-model="filterKey" @input="onFilter" placeholder="搜索标签页..."/>
       </div>
     </div>
-    <div class="obp-oh-other">
-      <div @click="installBdTab"><a href="">IHome新标签页</a></div>
-      <div><a href="https://www.miniits.com" target="_blank">网站盒子</a></div>
-      <div v-if="!isAuthorization" @click="login">去登录</div>
-      <div v-else @click="login">
-        <img :src="userInfo.avatar" style="width: 22px;">
+    <div class="otp-header-actions">
+      <div class="otp-header-newtab" @click="onToggleNewTab" :title="newtabEnabled ? '当前：开启，点击关闭' : '当前：关闭，点击开启'">
+        <span class="otp-header-newtab-label">自定义新标签页</span>
+        <span class="otp-header-newtab-switch" :class="{ active: newtabEnabled }">
+          <span class="otp-header-newtab-dot"></span>
+        </span>
       </div>
-      <div class="obp-github">
-        <a href="https://github.com/hy4101/OneTabPro" target="_blank">
-          <svg t="1678696288929" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg"
-               p-id="3759" width="22" height="22">
-            <path
-              d="M512 64a448 448 0 1 0 0 896A448 448 0 0 0 512 64z m118.08 813.248h-3.456a19.2 19.2 0 0 1-14.272-5.248 19.2 19.2 0 0 1-5.248-13.888v-52.48c0.256-17.472 0.384-35.072 0.384-52.864 0-12.992-1.92-25.92-5.632-38.4a68.352 68.352 0 0 0-20.224-32.64c26.048-2.56 51.648-8.448 76.16-17.6a143.232 143.232 0 0 0 87.744-92.224c7.936-25.728 11.712-52.544 11.136-79.488a154.368 154.368 0 0 0-9.728-55.104 145.152 145.152 0 0 0-29.632-47.936c2.752-7.04 4.8-14.336 6.016-21.76a133.504 133.504 0 0 0-1.472-51.392 197.632 197.632 0 0 0-8.256-28.48 10.88 10.88 0 0 0-4.16-0.768h-4.096a84.032 84.032 0 0 0-25.152 4.16 192.64 192.64 0 0 0-26.24 9.728c-8.448 3.84-16.704 8.064-24.704 12.8a433.792 433.792 0 0 0-21.376 13.504 357.568 357.568 0 0 0-192 0 504.256 504.256 0 0 0-21.376-13.504 224.896 224.896 0 0 0-25.088-12.8 168.576 168.576 0 0 0-26.24-9.728 82.24 82.24 0 0 0-24.768-4.16h-4.096a10.816 10.816 0 0 0-4.096 0.768c-3.52 9.28-6.4 18.816-8.64 28.48a141.184 141.184 0 0 0-1.088 51.392c1.28 7.424 3.2 14.72 5.952 21.76a145.152 145.152 0 0 0-29.568 47.936 154.624 154.624 0 0 0-9.792 55.104c-0.512 26.752 3.2 53.44 10.88 79.104 6.784 21.056 18.048 40.32 33.024 56.64 15.488 15.744 34.176 27.968 54.72 35.968 24.384 9.344 49.92 15.36 75.904 17.792a68.224 68.224 0 0 0-16.896 23.616 111.616 111.616 0 0 0-7.488 27.776 102.784 102.784 0 0 1-43.84 10.112 66.688 66.688 0 0 1-39.68-11.264 108.352 108.352 0 0 1-28.16-30.72 100.48 100.48 0 0 0-24.768-27.072 68.608 68.608 0 0 0-16.128-8.96 44.736 44.736 0 0 0-28.48-2.624 15.36 15.36 0 0 0-4.864 2.24 4.416 4.416 0 0 0-2.24 3.712 12.352 12.352 0 0 0 5.248 9.024c3.456 2.752 6.4 4.928 8.64 6.4l1.088 0.768c4.992 3.84 9.792 8 14.272 12.416 4.224 3.648 8 7.808 11.2 12.352 3.392 4.416 6.272 9.152 8.64 14.208 2.752 4.992 5.632 10.752 8.64 17.28 7.04 17.664 19.456 32.64 35.584 42.752 16.96 9.088 35.904 13.568 55.104 13.12 6.528 0 13.056-0.384 19.52-1.152 6.4-1.024 12.8-2.112 19.2-3.392V857.6a18.688 18.688 0 0 1-19.84 19.456h-2.368a384 384 0 1 1 236.16 0v0.192z"
-              fill="#FFFFFF" p-id="3760"></path>
-          </svg>
-        </a>
+      <div class="otp-header-guide" @click="goGuide">操作指引</div>
+    </div>
+
+    <!-- 确认弹窗 -->
+    <div class="otp-newtab-dialog-overlay" v-if="showNewTabDialog" @click.self="showNewTabDialog = false">
+      <!-- 开启弹窗 -->
+      <div class="otp-newtab-dialog" v-if="!newtabEnabled">
+        <h3>开启自定义新标签页</h3>
+        <p>将替换浏览器默认新标签页，显示您保存的标签组</p>
+        <div class="otp-newtab-dialog-options">
+          <label class="otp-newtab-dialog-check">
+            <input type="checkbox" v-model="newtabSetDefault"/>
+            <span>设为默认新标签页</span>
+          </label>
+          <label class="otp-newtab-dialog-check">
+            <input type="checkbox" v-model="newtabImportTabs"/>
+            <span>导入现有标签组</span>
+          </label>
+        </div>
+        <div class="otp-newtab-dialog-actions">
+          <button class="otp-newtab-dialog-cancel" @click="showNewTabDialog = false">取消</button>
+          <button class="otp-newtab-dialog-confirm" @click="confirmNewTab">确认开启</button>
+        </div>
+      </div>
+      <!-- 关闭弹窗 -->
+      <div class="otp-newtab-dialog" v-else>
+        <h3>关闭自定义新标签页</h3>
+        <p>将恢复浏览器默认新标签页，已打开的自定义标签页也将被替换</p>
+        <div class="otp-newtab-dialog-actions">
+          <button class="otp-newtab-dialog-cancel" @click="showNewTabDialog = false">取消</button>
+          <button class="otp-newtab-dialog-confirm" @click="confirmDisableNewTab">确认关闭</button>
+        </div>
       </div>
     </div>
   </div>
@@ -33,119 +56,315 @@
 
 <script>
 import EventBus from '@/libs/EventBus';
-import { getExplorerInfo } from '@/libs/util';
-import { getUserInfo, isAuthorization } from '@/libs/Storage';
+import { getStorage, setStorage, CACHE_TABS_GROUP } from '@/libs/Storage';
 
 export default {
   name: 'SelfHeader',
   data () {
     return {
-      userInfo: getUserInfo(),
-      isAuthorization: isAuthorization(),
-      filterKey: null
+      filterKey: null,
+      newtabEnabled: false,
+      showNewTabDialog: false,
+      newtabSetDefault: true,
+      newtabImportTabs: true
     };
   },
   methods: {
-    installBdTab () {
-      let p = getExplorerInfo();
-      let name = p.name.toLowerCase();
-      if ('edge' === name) {
-        window.open('https://microsoftedge.microsoft.com/addons/detail/achklfoodhcongccglhajeimpfogkjop?hl=zh-CN', '_blank');
-        return;
-      }
-      window.open('https://chrome.google.com/webstore/detail/dnalhngfejihcbdpdeppfjimkjgeggoc/reviews', '_blank');
-    },
-    login () {
-      this.$router.push({
-        name: '/login'
-      });
+    goGuide () {
+      this.$router.push({ name: '/guide' });
     },
     onFilter () {
       EventBus.$emit('filter', this.filterKey);
+    },
+    onToggleNewTab () {
+      if (this.newtabEnabled) {
+        // 关闭 - 弹出确认窗
+        this.showNewTabDialog = true;
+      } else {
+        // 开启 - 弹出确认窗
+        this.newtabSetDefault = true;
+        this.newtabImportTabs = true;
+        this.showNewTabDialog = true;
+      }
+    },
+    confirmDisableNewTab () {
+      this.newtabEnabled = false;
+      this.saveNewTabConfig();
+      this.showNewTabDialog = false;
+      // 通知 service_worker 将所有已打开的自定义新标签页重定向回系统默认
+      try {
+        chrome.runtime.sendMessage({ type: 'RESTORE_NATIVE_NEWTABS' });
+      } catch (e) {}
+      // 打开一个系统默认新标签页
+      chrome.tabs.create({ url: 'edge://newtab' });
+    },
+    confirmNewTab () {
+      if (!this.newtabSetDefault && !this.newtabImportTabs) {
+        this.showNewTabDialog = false;
+        return;
+      }
+      this.newtabEnabled = true;
+      this.saveNewTabConfig();
+
+      // 导入现有标签组到 chrome.storage
+      if (this.newtabImportTabs) {
+        const cache = getStorage(CACHE_TABS_GROUP);
+        if (cache) {
+          try {
+            const tabs = JSON.parse(cache);
+            this.syncTabCache(tabs);
+          } catch (e) {}
+        }
+      }
+
+      this.showNewTabDialog = false;
+
+      // 打开自定义新标签页预览
+      if (this.newtabSetDefault) {
+        chrome.tabs.create({ url: chrome.runtime.getURL('newtab.html') });
+      }
+    },
+    saveNewTabConfig () {
+      try {
+        chrome.storage.local.set({ otp_newtab_enabled: this.newtabEnabled });
+      } catch (e) {}
+    },
+    syncTabCache (data) {
+      try {
+        chrome.storage.local.set({ otp_tab_cache: data });
+      } catch (e) {}
+    },
+    loadNewTabConfig () {
+      try {
+        chrome.storage.local.get(['otp_newtab_enabled'], (result) => {
+          this.newtabEnabled = result.otp_newtab_enabled === true;
+        });
+      } catch (e) {}
     }
   },
   mounted () {
-    EventBus.$on('loginSuccess', () => {
-      this.userInfo = getUserInfo();
-      this.isAuthorization = isAuthorization();
-    });
+    this.loadNewTabConfig();
   }
 };
 </script>
 
 <style lang="less" scoped>
-.one-tab-options-header {
-  background: #232429;
-  height: 60px;
-  width: 100vw;
+.otp-header {
+  background: var(--otp-sidebar-bg);
+  height: 56px;
+  width: 100%;
   display: flex;
+  align-items: center;
+  padding: 0 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  position: relative;
+  z-index: 100;
+  box-sizing: border-box;
 
-  a {
-    text-decoration: none;
-  }
-
-  .one-tab-options-logo {
-    width: 255px;
-    padding-left: 30px;
+  .otp-header-logo {
     display: flex;
     align-items: center;
-    color: #fff;
+    gap: 10px;
+    color: var(--otp-text-white);
+    flex-shrink: 0;
+    width: 280px;
+    padding-right: 16px;
+    box-sizing: border-box;
 
     > img {
-      width: 40px;
-      height: 40px;
-      margin-right: 10px;
+      width: 32px;
+      height: 32px;
+      border-radius: var(--otp-radius-sm);
+    }
+
+    .otp-header-logo-text {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
     }
   }
 
-  .otp-oh-center {
+  .otp-header-center {
     flex: 1;
     display: flex;
-    align-items: center;
+    justify-content: flex-start;
+    min-width: 0;
 
-    .otp-teb-filter {
-      width: 255px;
+    .otp-header-search {
+      width: 280px;
       display: flex;
-      justify-content: center;
-      border-radius: 10px;
-      height: 38px;
-      overflow: hidden;
-      background: #ffffff;
       align-items: center;
-      padding-left: 10px;
+      border-radius: var(--otp-radius);
+      height: 36px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 0 12px;
+      transition: all var(--otp-transition);
+      flex-shrink: 0;
+
+      &:focus-within {
+        background: rgba(255, 255, 255, 0.15);
+        border-color: rgba(255, 255, 255, 0.2);
+        box-shadow: 0 0 0 3px rgba(79, 107, 246, 0.15);
+      }
 
       > i {
-        font-size: 20px;
-        padding-right: 10px;
+        font-size: 16px;
+        color: rgba(255, 255, 255, 0.45);
+        margin-right: 8px;
+        transition: color var(--otp-transition);
+      }
+
+      &:focus-within > i {
+        color: rgba(255, 255, 255, 0.7);
       }
 
       > input {
-        background: #ffffff;
+        background: transparent;
         outline: none;
         border: none;
-        height: 90%;
-        width: 90%;
+        height: 100%;
+        width: 100%;
+        color: var(--otp-text-white);
+        font-size: 13px;
+        letter-spacing: 0.2px;
 
+        &::placeholder {
+          color: rgba(255, 255, 255, 0.35);
+        }
       }
     }
   }
 
-  .obp-oh-other {
+  .otp-header-actions {
     display: flex;
     align-items: center;
-    padding-right: 50px;
-    color: #fff;
-    font-size: 12px;
+    gap: 4px;
+    flex-shrink: 0;
 
-    > div {
-      margin: 0 10px;
-      cursor: pointer;
+    .otp-header-newtab {
+      display: flex; align-items: center; gap: 8px;
+      padding: 5px 12px; border-radius: var(--otp-radius-sm);
+      cursor: pointer; transition: all var(--otp-transition);
+      user-select: none;
+
+      .otp-header-newtab-label {
+        font-size: 13px; color: rgba(255,255,255,0.8);
+      }
+
+      .otp-header-newtab-switch {
+        width: 32px; height: 18px; border-radius: 9px;
+        background: rgba(255,255,255,0.2); position: relative;
+        transition: background var(--otp-transition);
+        .otp-header-newtab-dot {
+          position: absolute; top: 2px; left: 2px;
+          width: 14px; height: 14px; border-radius: 50%;
+          background: #fff; transition: left var(--otp-transition);
+        }
+        &.active {
+          background: var(--otp-primary);
+          .otp-header-newtab-dot { left: 16px; }
+        }
+      }
+      &:hover { background: rgba(255,255,255,0.08); }
     }
 
-    a {
-      color: #fff;
+    .otp-header-guide {
+      padding: 6px 12px; border-radius: var(--otp-radius-sm);
+      color: rgba(255,255,255,0.7); font-size: 13px;
+      cursor: pointer; transition: all var(--otp-transition);
+      white-space: nowrap;
+      &:hover { color: var(--otp-text-white); background: rgba(255,255,255,0.1); }
     }
   }
 }
 
+/* ===== 确认弹窗 ===== */
+.otp-newtab-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+}
+
+.otp-newtab-dialog {
+  background: var(--otp-bg-white);
+  border-radius: var(--otp-radius-lg);
+  box-shadow: var(--otp-shadow-lg);
+  padding: 28px;
+  width: 380px;
+  max-width: 90vw;
+
+  h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--otp-text-primary);
+    margin: 0 0 8px;
+  }
+
+  > p {
+    font-size: 13px;
+    color: var(--otp-text-secondary);
+    margin: 0 0 20px;
+  }
+
+  .otp-newtab-dialog-options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .otp-newtab-dialog-check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--otp-text-primary);
+
+    input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--otp-primary);
+      cursor: pointer;
+    }
+  }
+
+  .otp-newtab-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .otp-newtab-dialog-cancel {
+    padding: 8px 16px;
+    border: 1px solid var(--otp-border);
+    border-radius: var(--otp-radius-sm);
+    background: transparent;
+    color: var(--otp-text-secondary);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all var(--otp-transition);
+
+    &:hover { border-color: var(--otp-text-tertiary); color: var(--otp-text-primary); }
+  }
+
+  .otp-newtab-dialog-confirm {
+    padding: 8px 16px;
+    border: none;
+    border-radius: var(--otp-radius-sm);
+    background: var(--otp-primary);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--otp-transition);
+
+    &:hover { background: var(--otp-primary-light); }
+  }
+}
 </style>

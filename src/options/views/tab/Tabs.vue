@@ -1,79 +1,102 @@
 <template>
-  <!--  标签页列表 -->
-  <div class="free-tabs">
-    <div class="ft-body">
-      <div class="ftb-tabs-list">
-        <div class="fbb-toolbar">
-          <template v-if="activeGroupIndex<0">
-            <div style="margin-left: 10px;user-select: none">
-              搜索结果： 包含{{ tabGroupItem.tabs.length }}个标签页
-            </div>
-          </template>
-          <template v-else>
-            <div style="display: flex;">
-              <el-tooltip effect="dark" content="创建分组" placement="top-start">
-                <i class="el-icon-circle-plus obp-opts-icon" @click="toolbarBtn(20)"></i>
-              </el-tooltip>
-              <el-tooltip effect="dark" content="合并分组" placement="top-start">
-                <i class="el-icon-s-help obp-opts-icon" @click="toolbarBtn(60)"></i>
-              </el-tooltip>
-              <el-tooltip effect="dark" content="设置" placement="top-start">
-                <i class="el-icon-s-tools obp-opts-icon" @click="toolbarBtn(10)"></i>
-              </el-tooltip>
-              <el-tooltip effect="dark" content="打开所有" placement="top-start">
-                <i class="el-icon-link obp-opts-icon" @click="toolbarBtn(0)"></i>
-              </el-tooltip>
-              <el-tooltip effect="dark" content="一键去重" placement="top-start">
-                <i class="el-icon-magic-stick obp-opts-icon" @click="toolbarBtn(50)"></i>
-              </el-tooltip>
-              <el-tooltip effect="dark" content="删除标签组" placement="top-start">
-                <i class="el-icon-delete obp-opts-icon" @click="toolbarBtn(1)"
-                   style=""></i>
-              </el-tooltip>
-              <el-tooltip effect="dark" content="名称排序" placement="top-start">
-                <i class="ftb-tab-com" @click="toolbarBtn(30)">
-                  <name-sort-icon :color="nameSortColor"></name-sort-icon>
-                </i>
-              </el-tooltip>
-              <el-tooltip effect="dark" content="域名排序" placement="top-start">
-                <i class="ftb-tab-com" @click="toolbarBtn(40)">
-                  <url-sort-icon :color="urlSortColor"></url-sort-icon>
-                </i>
-              </el-tooltip>
-            </div>
-            <div style="margin-left: 10px;user-select: none">
-              创建于： {{ formatTime(tabGroupItem.createDate * 1000) }}，包含{{ tabGroupItem.tabs.length }}个标签页
-            </div>
-          </template>
-        </div>
-        <div style="overflow-y: auto; width: 100%;height: 100%;margin-top: 48px;padding-bottom: 100px;">
-          <template v-if="tabGroupItem.tabs!==null&&tabGroupItem.tabs.length>0">
-            <div class="ftb-tabs-item" v-for="(site,index) in tabGroupItem.tabs" :key="site.id">
-              <div v-if="site.dragStatus" @dragover="e=>e.preventDefault()"
-                   @drop="changeTabSort($event,site,index)" draggable="true"
-                   class="active-item-drop"></div>
-              <div v-else style="position: relative">
-                <i class="el-icon-delete" style="color:black;margin-right: 6px;cursor: pointer"
+  <div class="otp-content">
+    <div class="otp-content-inner">
+      <!-- 工具栏 -->
+      <div class="otp-toolbar">
+        <template v-if="activeGroupIndex<0">
+          <div class="otp-toolbar-info">
+            搜索结果：共 {{ tabGroupItem.tabs.length }} 个标签页
+          </div>
+        </template>
+        <template v-else>
+          <div class="otp-toolbar-actions">
+            <el-tooltip effect="dark" content="创建分组" placement="bottom">
+              <div class="otp-toolbar-btn" @click="toolbarBtn(20)">
+                <i class="el-icon-circle-plus-outline"></i>
+              </div>
+            </el-tooltip>
+            <el-tooltip effect="dark" content="合并分组" placement="bottom">
+              <div class="otp-toolbar-btn" @click="toolbarBtn(60)">
+                <i class="el-icon-copy-document"></i>
+              </div>
+            </el-tooltip>
+            <div class="otp-toolbar-divider"></div>
+            <el-tooltip effect="dark" content="打开所有" placement="bottom">
+              <div class="otp-toolbar-btn" @click="toolbarBtn(0)">
+                <i class="el-icon-connection"></i>
+              </div>
+            </el-tooltip>
+            <el-tooltip effect="dark" content="一键去重" placement="bottom">
+              <div class="otp-toolbar-btn" @click="toolbarBtn(50)">
+                <i class="el-icon-magic-stick"></i>
+              </div>
+            </el-tooltip>
+            <el-tooltip effect="dark" content="名称排序" placement="bottom">
+              <div class="otp-toolbar-btn" @click="toolbarBtn(30)">
+                <name-sort-icon :color="nameSortColor"></name-sort-icon>
+              </div>
+            </el-tooltip>
+            <el-tooltip effect="dark" content="域名排序" placement="bottom">
+              <div class="otp-toolbar-btn" @click="toolbarBtn(40)">
+                <url-sort-icon :color="urlSortColor"></url-sort-icon>
+              </div>
+            </el-tooltip>
+            <div class="otp-toolbar-divider"></div>
+            <el-tooltip effect="dark" content="设置" placement="bottom">
+              <div class="otp-toolbar-btn" @click="toolbarBtn(10)">
+                <i class="el-icon-setting"></i>
+              </div>
+            </el-tooltip>
+            <el-tooltip effect="dark" content="删除标签组" placement="bottom">
+              <div class="otp-toolbar-btn otp-toolbar-btn-danger" @click="toolbarBtn(1)">
+                <i class="el-icon-delete"></i>
+              </div>
+            </el-tooltip>
+          </div>
+          <div class="otp-toolbar-meta">
+            创建于 {{ formatTime(tabGroupItem.createDate * 1000) }} · {{ tabGroupItem.tabs.length }} 个标签页
+          </div>
+        </template>
+      </div>
+
+      <!-- 标签列表 -->
+      <div class="otp-tab-list">
+        <template v-if="tabGroupItem.tabs!==null&&tabGroupItem.tabs.length>0">
+          <div class="otp-tab-item" v-for="(site,index) in tabGroupItem.tabs" :key="site.id">
+            <!-- 拖拽放置区域 -->
+            <div v-if="site.dragStatus" @dragover="e=>e.preventDefault()"
+                 @drop="changeTabSort($event,site,index)" draggable="true"
+                 class="otp-tab-drop-zone"></div>
+            <!-- 标签项 -->
+            <div v-else class="otp-tab-item-inner">
+              <div class="otp-tab-item-actions">
+                <i class="el-icon-delete otp-tab-item-delete"
                    v-if="activeGroupIndex>=-1" @click="deleteItem(site,index)"></i>
-                <i @click="iconBtn(site)" v-if="tabGroup.tabGroup!=='collect_id'" style="cursor: pointer">
+                <i @click="iconBtn(site)" v-if="tabGroup.tabGroup!=='collect_id'" class="otp-tab-item-collect">
                   <collect></collect>
                 </i>
-                <div class="ftb-tabs-item-info" @dragend="dragendTab"
-                     @dragover="onDragover($event,index)"
-                     @dragstart="dragstartTab($event,site,index)" draggable="true">
-                  <img class="fsb-sl-image" v-if="site.favIconUrl!=null"
-                       :src="site.favIconUrl">
-                  <i v-else class="el-icon-link  fsb-sl-image"
-                     style="color:black;margin-right: 6px;font-size: 16px"></i>
-                  <div @click="onSite(site,index)" class="fsb-sl-info">
-                    {{ site.title }}
-                  </div>
-                  <div v-if="activeGroupIndex<0&&tabGroupItem.tabGroup!=='collect_id'">——【 来自：{{ site.groupName }} 】
-                  </div>
+              </div>
+              <div class="otp-tab-item-content"
+                   @dragend="dragendTab"
+                   @dragover="onDragover($event,index)"
+                   @dragstart="dragstartTab($event,site,index)" draggable="true"
+                   @click="onSite(site,index)">
+                <img class="otp-tab-favicon" v-if="site.favIconUrl!=null"
+                     :src="site.favIconUrl">
+                <div v-else class="otp-tab-favicon otp-tab-favicon-placeholder">
+                  <i class="el-icon-link"></i>
+                </div>
+                <div class="otp-tab-title">{{ site.title }}</div>
+                <div class="otp-tab-source" v-if="activeGroupIndex<0&&tabGroupItem.tabGroup!=='collect_id'">
+                  {{ site.groupName }}
                 </div>
               </div>
             </div>
-          </template>
+          </div>
+        </template>
+        <div v-else class="otp-tab-empty">
+          <i class="el-icon-folder-opened"></i>
+          <span>暂无标签页</span>
         </div>
       </div>
     </div>
@@ -119,8 +142,8 @@ export default {
   },
   data () {
     return {
-      nameSortColor: '#657174',
-      urlSortColor: '#657174',
+      nameSortColor: '#9CA3AF',
+      urlSortColor: '#9CA3AF',
       placeItemIndex: null,
       currentDratIndex: null,
       currentDratItem: null,
@@ -143,13 +166,7 @@ export default {
       }
       return dateFormatStr(new Date(v), 'yyyy-MM-dd');
     },
-    /**
-     * 放到何处
-     * @param $event
-     * @param index
-     */
     onDragover ($event, index) {
-      console.log('进入的下标:', index);
       this.placeItemIndex = index;
       $event.preventDefault();
       let temp = this.tabGroupItem.tabs;
@@ -157,10 +174,6 @@ export default {
       temp.splice(index, 0, { dragStatus: true });
       this.tabGroupItem.tabs = temp;
     },
-    /**
-     * 拖拽时进入可放置区域
-     * currentDratItem
-     */
     changeTabSort (event, item, index) {
       event.preventDefault();
       let val = this.tabGroupItem.tabs.filter(t => t.id !== this.currentDratItem.id);
@@ -171,12 +184,6 @@ export default {
         setTabSort(this.tabGroupItem.tabs);
       }
     },
-    /**
-     * 删除单个数据
-     * @param item
-     * @param index
-     * @param message
-     */
     deleteItem (item, index, message = '删除成功') {
       this.tabGroupItem.tabs = this.tabGroupItem.tabs.filter((t) => isEmpty(t.dragStatus));
       this.tabGroupItem.tabs.splice(index, 1);
@@ -198,9 +205,6 @@ export default {
       }
       openSite(item.path);
     },
-    /**
-     * 收藏标签
-     */
     iconBtn (item) {
       collectApi(item);
     },
@@ -210,32 +214,41 @@ export default {
         EventBus.$emit('dragstartTab', null);
       }, 100);
     },
-    /**
-     * 开始拖拽
-     */
     dragstartTab (e, site, index) {
       this.currentDratIndex = index;
       this.currentDratItem = site;
       EventBus.$emit('dragstartTab', site);
     },
-    /**
-     * type = 0 打开所有
-     * type = 1 删除
-     * @param type
-     */
     toolbarBtn (type) {
       if (0 === type) {
-        this.tabGroupItem.tabs.forEach(item => {
-          if (isEmpty(item.path)) {
-            item.path = 'about:blank';
-          }
-          if (item.path.includes('chrome://') || item.path.includes('edge://')) {
-            chrome.tabs.create({ url: item.path });
-          } else {
-            window.open(item.path, '_blank');
-          }
+        const rawTabs = JSON.parse(JSON.stringify(this.tabGroupItem.tabs));
+        const pathMap = {};
+        const validTabs = rawTabs.filter(item => {
+          if (isEmpty(item.path)) item.path = 'about:blank';
+          if (pathMap[item.path]) return false;
+          pathMap[item.path] = true;
+          return true;
+        });
+
+        validTabs.forEach(item => {
+          try {
+            if (item.path.startsWith('http')) {
+              const url = new URL(item.path);
+              const link = document.createElement('link');
+              link.rel = 'dns-prefetch';
+              link.href = url.origin;
+              document.head.appendChild(link);
+            }
+          } catch (e) {}
+        });
+
+        const urlList = validTabs.map(item => item.path);
+        chrome.runtime.sendMessage({
+          type: "BACKGROUND_OPEN_TABS",
+          urls: urlList
         });
       }
+
       if (1 === type) {
         this.$confirm('是否删除当前标签组？', '确认信息', {
           confirmButtonText: '确认',
@@ -262,17 +275,17 @@ export default {
         EventBus.$emit('createGroup');
       }
       if (30 === type) {
-        this.nameSortColor = this.nameSortColor === '#657174' ? '#409EFF' : '#657174';
+        this.nameSortColor = this.nameSortColor === '#9CA3AF' ? '#4F6BF6' : '#9CA3AF';
         let tempTabs = [...this.tempTabs.tabs];
         this.sortTab(tempTabs, this.nameSortColor, this.urlSortColor);
       }
       if (40 === type) {
-        this.urlSortColor = this.urlSortColor === '#657174' ? '#409EFF' : '#657174';
+        this.urlSortColor = this.urlSortColor === '#9CA3AF' ? '#4F6BF6' : '#9CA3AF';
         let tempTabs = [...this.tempTabs.tabs];
         this.sortTab(tempTabs, this.nameSortColor, this.urlSortColor);
       }
       if (50 === type) {
-        let duplication = Object.assign({}, this.tabGroupItem);
+        let duplication = Object.assign({}, this.tabGroupItem.tabs);
         const uniqueObjects = Object.values(
           duplication.tabs.reduce((acc, obj) => {
             acc[obj.path] = obj;
@@ -298,11 +311,8 @@ export default {
         this.isShowMergeGroupDialog = true;
       }
     },
-    /**
-     * 排序
-     */
     sortTab (tempTabs, nameColor, urlColor) {
-      if ('#409EFF' === nameColor) {
+      if ('#4F6BF6' === nameColor) {
         tempTabs.sort((a, b) => {
           if (a.title < b.title) {
             return -1;
@@ -313,7 +323,7 @@ export default {
           }
         });
       }
-      if ('#409EFF' === urlColor) {
+      if ('#4F6BF6' === urlColor) {
         tempTabs.sort((a, b) => {
           if (a.path < b.path) {
             return 1;
@@ -337,9 +347,6 @@ export default {
       }
       toast('标签组已删除');
     },
-    /**
-     * 拖拽成功后，删除被拖拽的数据
-     */
     deleteDragstartTab () {
       this.deleteItem(this.currentDratItem, this.currentDratIndex, '移动成功');
     }
@@ -351,128 +358,217 @@ export default {
 </script>
 
 <style scoped lang="less">
+.otp-content {
+  flex: 1;
+  height: calc(100vh - 56px);
+  overflow-y: auto;
 
-::-webkit-scrollbar {
-  width: 0;
-  height: 0;
-}
-
-::-webkit-scrollbar-thumb {
-  border-radius: 1em;
-  background-color: rgba(50, 50, 50, .3);
-}
-
-::-webkit-scrollbar-track {
-  border-radius: 1em;
-  background-color: rgba(50, 50, 50, .1);
-}
-
-.free-tabs {
-  width: 100vw;
-  height: 100vh;
-
-  .ft-body {
+  .otp-content-inner {
     display: flex;
-    width: 100%;
-    height: 100%;
-    margin-top: 8px;
+    flex-direction: column;
+    min-height: 100%;
+  }
 
-    .ftb-tabs-list {
+  /* ===== 工具栏 ===== */
+  .otp-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+    background: var(--otp-bg-white);
+    border-bottom: 1px solid var(--otp-border-light);
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+
+    .otp-toolbar-actions {
       display: flex;
-      flex: 1;
-      color: #606266;
-      background: #efefef;
-      padding: 4px 4px 4px 20px;
-      flex-direction: column;
-      align-items: flex-start;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .otp-toolbar-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--otp-radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--otp-text-secondary);
+      transition: all var(--otp-transition);
+      font-size: 17px;
+
+      &:hover {
+        background: var(--otp-primary-bg);
+        color: var(--otp-primary);
+      }
+
+      &-danger:hover {
+        background: rgba(239, 68, 68, 0.08);
+        color: var(--otp-danger);
+      }
+    }
+
+    .otp-toolbar-divider {
+      width: 1px;
+      height: 20px;
+      background: var(--otp-border);
+      margin: 0 6px;
+    }
+
+    .otp-toolbar-info {
+      font-size: 13px;
+      color: var(--otp-text-secondary);
+    }
+
+    .otp-toolbar-meta {
+      font-size: 12px;
+      color: var(--otp-text-tertiary);
+    }
+  }
+
+  /* ===== 标签列表 ===== */
+  .otp-tab-list {
+    flex: 1;
+    padding: 12px 20px;
+  }
+
+  .otp-tab-item {
+    margin-bottom: 4px;
+
+    .otp-tab-drop-zone {
+      border: 2px dashed var(--otp-border);
+      border-radius: var(--otp-radius);
+      height: 40px;
+      background: var(--otp-primary-bg);
+      transition: all var(--otp-transition);
+    }
+
+    .otp-tab-item-inner {
+      display: flex;
+      align-items: center;
+      border-radius: var(--otp-radius);
+      transition: all var(--otp-transition);
       position: relative;
 
-      .fbb-toolbar {
-        position: absolute;
-        top: -8px;
-        left: 0;
-        height: 50px;
+      .otp-tab-item-actions {
         display: flex;
         align-items: center;
-        background: #FFFFFF;
-        border-bottom: 1px solid #00000021;
-        width: 100%;
+        gap: 2px;
+        padding-right: 4px;
+        opacity: 0;
+        transition: opacity var(--otp-transition);
+        flex-shrink: 0;
+      }
 
-        .ftb-tab-com {
-          cursor: pointer;
-          padding: 0 6px;
+      &:hover .otp-tab-item-actions {
+        opacity: 1;
+      }
+
+      .otp-tab-item-delete {
+        font-size: 14px;
+        cursor: pointer;
+        color: var(--otp-text-tertiary);
+        padding: 4px;
+        border-radius: 4px;
+        transition: all var(--otp-transition);
+
+        &:hover {
+          color: var(--otp-danger);
+          background: rgba(239, 68, 68, 0.08);
         }
+      }
 
-        .otp-group-name {
-          width: 268px;
-          height: 30px;
-          border-bottom: 1px solid #dcdfe6;
-          padding: 0 10px;
-          margin-left: 10px;
+      .otp-tab-item-collect {
+        font-size: 14px;
+        cursor: pointer;
+        padding: 4px;
+        border-radius: 4px;
+        transition: all var(--otp-transition);
+      }
 
-          > input {
-            border: 0;
-            outline: none;
-            height: 90%;
-            width: 100%;
-            font-weight: bold;
-            color: #3c3c3c;
+      .otp-tab-item-content {
+        display: flex;
+        align-items: center;
+        flex: 1;
+        min-width: 0;
+        padding: 10px 14px;
+        border-radius: var(--otp-radius);
+        cursor: pointer;
+        transition: all var(--otp-transition);
+
+        &:hover {
+          background: var(--otp-bg-white);
+          box-shadow: var(--otp-shadow-sm);
+        }
+      }
+
+      .otp-tab-favicon {
+        width: 18px;
+        height: 18px;
+        border-radius: 3px;
+        margin-right: 12px;
+        flex-shrink: 0;
+
+        &-placeholder {
+          width: 18px;
+          height: 18px;
+          background: var(--otp-border-light);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+
+          i {
+            font-size: 11px;
+            color: var(--otp-text-tertiary);
           }
         }
-
-        .obp-opts-icon {
-          margin-left: 6px;
-          margin-right: 10px;
-          cursor: pointer;
-          font-size: 20px;
-        }
-
       }
 
-      .ftb-tabs-item {
-        width: 100%;
-        display: flex;
-        margin-top: 4px;
-
-        .ftb-tabs-item-info {
-          display: flex;
-        }
-
-        .active-item-drop {
-          border: 1px dashed #c8c8c8;
-          height: 24px;
-          width: 165px;
-        }
-      }
-
-      .ftb-tabs-item:hover .ios-trash {
-        display: block;
-      }
-
-      .ftb-tabs-item > div {
-        display: flex;
-        color: #0C81DE;
-        align-items: center;
-        margin-top: 4px;
-      }
-
-      .fsb-sl-image {
-        width: 16px;
-        height: 16px;
-        border-radius: 2px;
-        margin-left: 16px;
-      }
-
-      .fsb-sl-info {
-        margin-left: 10px;
-        height: 100%;
-        position: relative;
+      .otp-tab-title {
         flex: 1;
-        cursor: pointer;
-        text-align: left;
+        font-size: 13px;
+        color: var(--otp-text-primary);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        line-height: 1.4;
+        transition: color var(--otp-transition);
+      }
+
+      .otp-tab-source {
+        font-size: 11px;
+        color: var(--otp-text-tertiary);
+        margin-left: 12px;
+        flex-shrink: 0;
+        background: var(--otp-primary-bg);
+        color: var(--otp-primary);
+        padding: 2px 8px;
+        border-radius: 10px;
       }
     }
   }
-}
 
+  /* ===== 空状态 ===== */
+  .otp-tab-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 0;
+    color: var(--otp-text-tertiary);
+
+    i {
+      font-size: 48px;
+      margin-bottom: 12px;
+      opacity: 0.4;
+    }
+
+    span {
+      font-size: 14px;
+    }
+  }
+}
 </style>
