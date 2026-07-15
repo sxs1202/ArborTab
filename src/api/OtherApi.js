@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { getServiceHost } from './Api';
-import { getStorage, isAuthorization, setStorage } from '@/libs/Storage';
+import { getStorage, isAuthorization, setStorage, COLLECT_TABS } from '@/libs/Storage';
 import { isEmpty, toast } from '@/libs/util';
 import EventBus from '../libs/EventBus';
 
@@ -93,13 +93,37 @@ export const collectApi = (tab) => {
       addCollectTab(res.data.data, tab.id);
     });
   } else {
-    let sourceId = tab.id;
+    toggleCollectTab(tab);
+  }
+};
+
+/**
+ * 本地收藏切换：已收藏则取消，未收藏则添加
+ * @param tab
+ */
+function toggleCollectTab (tab) {
+  let sourceId = tab.id;
+  let collectTabs = getStorage(COLLECT_TABS);
+  if (isEmpty(collectTabs)) {
+    collectTabs = [];
+  } else {
+    collectTabs = JSON.parse(collectTabs);
+  }
+  let index = collectTabs.findIndex(s => s.sourceId === sourceId);
+  if (index < 0) {
     let newTab = Object.assign({}, tab);
     newTab.sourceId = sourceId;
     newTab.id = new Date().getTime() + '';
-    addCollectTab(newTab, sourceId);
+    collectTabs.splice(0, 0, newTab);
+    setStorage(COLLECT_TABS, JSON.stringify(collectTabs));
+    toast('收藏成功');
+  } else {
+    collectTabs.splice(index, 1);
+    setStorage(COLLECT_TABS, JSON.stringify(collectTabs));
+    toast('已取消收藏');
   }
-};
+  EventBus.$emit('init_tab_data', false);
+}
 
 /**
  * 导入收藏的标签

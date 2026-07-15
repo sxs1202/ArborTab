@@ -73,7 +73,7 @@
                 <i class="el-icon-delete otp-tab-item-delete"
                    v-if="activeGroupIndex>=-1" @click="deleteItem(site,index)"></i>
                 <i @click="iconBtn(site)" v-if="tabGroup.tabGroup!=='collect_id'" class="otp-tab-item-collect">
-                  <collect></collect>
+                  <collect :collected="isCollected(site)"></collect>
                 </i>
               </div>
               <div class="otp-tab-item-content"
@@ -107,7 +107,7 @@
 
 <script>
 
-import { getStorage, isAuthorization } from '../../../libs/Storage';
+import { getStorage, isAuthorization, COLLECT_TABS } from '../../../libs/Storage';
 import { dateFormatStr, isEmpty, openSite, toast } from '../../../libs/util';
 import { collectApi, deleteApi, deleteTabGroupApi, lockTab, setTabSort } from '../../../api/OtherApi.js';
 import EventBus from '@/libs/EventBus';
@@ -150,7 +150,8 @@ export default {
       isShowSettingDialog: false,
       isShowMergeGroupDialog: false,
       tabGroupItem: { time: null, tabs: [] },
-      tempTabs: null
+      tempTabs: null,
+      collectedIds: new Set()
     };
   },
   watch: {
@@ -160,6 +161,21 @@ export default {
     }
   },
   methods: {
+    refreshCollectedIds () {
+      let ids = new Set();
+      let collectTabs = getStorage(COLLECT_TABS);
+      if (!isEmpty(collectTabs)) {
+        try {
+          JSON.parse(collectTabs).forEach(t => {
+            if (t.sourceId != null) ids.add(String(t.sourceId));
+          });
+        } catch (e) {}
+      }
+      this.collectedIds = ids;
+    },
+    isCollected (site) {
+      return this.collectedIds.has(String(site.id));
+    },
     formatTime (v) {
       if (isEmpty(v)) {
         return null;
@@ -352,7 +368,13 @@ export default {
     }
   },
   mounted () {
+    this.refreshCollectedIds();
+    EventBus.$on('init_tab_data', this.refreshCollectedIds);
     EventBus.$on('deleteDragstartTab', this.deleteDragstartTab);
+  },
+  beforeDestroy () {
+    EventBus.$off('init_tab_data', this.refreshCollectedIds);
+    EventBus.$off('deleteDragstartTab', this.deleteDragstartTab);
   }
 };
 </script>

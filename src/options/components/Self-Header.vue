@@ -187,11 +187,12 @@ export default {
   .otp-header-center {
     flex: 1;
     display: flex;
-    justify-content: flex-start;
+    justify-content: center;
     min-width: 0;
 
     .otp-header-search {
-      width: 280px;
+      width: 100%;
+      max-width: 520px;
       display: flex;
       align-items: center;
       border-radius: var(--otp-radius);
